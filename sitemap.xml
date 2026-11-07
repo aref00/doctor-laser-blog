@@ -11,8 +11,20 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://doctor-laser.ir/blog/posts/clinic-screens/</loc>
-    <lastmod>2026-09-24</lastmod>
+    <loc>https://doctor-laser.ir/blog/posts/doctor-laser-user-features/</loc>
+    <lastmod>2026-11-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://doctor-laser.ir/blog/posts/dr-zahra-mohammadi-clinic/</loc>
+    <lastmod>2026-10-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://doctor-laser.ir/blog/posts/doctor-laser-clinic-management/</loc>
+    <lastmod>2026-10-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
