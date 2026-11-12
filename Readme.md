@@ -130,7 +130,7 @@ interface BlogPostRegistryItem {
       <!-- بخش دعوت به اقدام (CTA) -->
       <div class="post-cta">
         <h3>عنوان فراخوان اقدام</h3>
-        <p><a href="https://doctor-laser.ir/register">همین حالا شروع کنید</a></p>
+        <p><a href="https://app.doctor-laser.ir/register">همین حالا شروع کنید</a></p>
       </div>
     </div>
   </article>
