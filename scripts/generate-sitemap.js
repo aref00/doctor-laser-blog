@@ -1,121 +1,189 @@
-/**
- * generate-sitemap-v3.js
- * -----------------------
- * Generates sitemap.xml for the blog using posts/registry.js
- *
- * Output: ./sitemap.xml
- *
- * Usage:
- *   node scripts/generate-sitemap-v3.js
- *
- * Optional:
- *   SITE_URL="https://example.com" node scripts/generate-sitemap-v3.js
- */
-
 "use strict";
 
-const fs = require("fs");
-const path = require("path");
-const vm = require("vm");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const { blogPath, postUrl, coverUrl, escapeHtml, latestFirst, renderCard } = require("../blog");
+const root = path.resolve(__dirname, "..");
+const origin = "https://doctor-laser.ir";
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+const context = { window: {} };
+vm.runInNewContext(read("posts/registry.js"), context);
+const posts = context.window.POSTS.slice().sort(latestFirst);
+const groups = [
+	{ id: "clinic", label: "مدیریت و رشد کلینیک" },
+	{ id: "product", label: "خبرها و امکانات دکتر لیزر",
+		slugs: "first-major-update update-1405-04-04 windows-version-1405-08-30 doctor-laser-user-features black-friday-1405" },
+	{ id: "care", label: "مراقبت پوست و لیزر",
+		slugs: "pre-laser-care post-laser-care laser-sensitive-skin skin-types-and-care therapeutic-botox" },
+];
+const category = (post) => groups.find((group) => group.slugs?.split(" ").includes(post.slug)) || groups[0];
+const validDate = (date) => /^\d{4}-\d\d-\d\d$/.test(date ?? "") &&
+	!Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+const unique = (set, value, message) => {
+	if (set.has(value)) throw new Error(message + ": " + value);
+	set.add(value);
+};
+const attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)]
+	.map((match) => [match[1], match[2] ?? match[3]]));
+const clean = (value) => value.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()
+	.replace(/&(amp|quot|apos|lt|gt|nbsp|#39);/g, (match) =>
+		({ "&amp;": "&", "&quot;": '"', "&apos;": "'", "&lt;": "<", "&gt;": ">", "&nbsp;": " ", "&#39;": "'" })[match]);
+const htmlFiles = new Map();
+const slugs = new Set(), titles = new Set(), descriptions = new Set();
 
-function readRegistryPosts(registryFilePath) {
-	const code = fs.readFileSync(registryFilePath, "utf8");
-
-	const context = { window: {} };
-	vm.createContext(context);
-	vm.runInContext(code, context);
-
-	const posts = context.window.POSTS;
-	if (!Array.isArray(posts)) {
-		throw new Error(
-			"Expected window.POSTS to be an array in " + registryFilePath
-		);
+function managed(html, id, markup, anchor) {
+	const start = "<!-- " + id + ":START -->";
+	const end = "<!-- " + id + ":END -->";
+	const block = start + "\n" + markup + "\n" + end;
+	if (html.includes(start)) {
+		const first = html.indexOf(start);
+		const last = html.indexOf(end, first);
+		if (last === -1) throw new Error("Missing end marker: " + id);
+		return html.slice(0, first) + block + html.slice(last + end.length);
 	}
-
-	return posts;
+	if (!anchor.test(html)) throw new Error("Missing anchor for " + id);
+	return html.replace(anchor, (match) => block + "\n" + match);
 }
 
-function escapeXmlBasic(str) {
-	// Sitemap values only need to escape XML special chars.
-	// Avoid escaping quotes to prevent tooling issues in this environment.
-	return String(str).replace(/&/g, "&amp;").replace(/</g, "<").replace(/>/g, ">");
+function seo(html, { url, title, description, image, type, schema }) {
+	html = html.replace(/^[\t ]*<(?:meta|link)\b[^>]*>\r?\n?/gm, (tag) => {
+		const props = attrs(tag);
+		return props.rel === "canonical" || /^(?:og:|twitter:)/.test(props.property || props.name || "") ? "" : tag;
+	});
+	const tags = [
+		'<link rel="canonical" href="' + escapeHtml(url) + '">',
+		...Object.entries({ type, title, description, image, url, site_name: "دکتر لیزر" })
+			.map(([key, value]) => '<meta property="og:' + key + '" content="' + escapeHtml(value) + '">'),
+		'<meta name="twitter:card" content="summary_large_image">',
+	];
+	if (schema) tags.push('<script type="application/ld+json">' +
+		JSON.stringify(schema).replace(/</g, "\\u003c") + '</script>');
+	return managed(html, "SEO", tags.map((tag) => "\t" + tag).join("\n"), /^[ \t]*<\/head>/m);
 }
 
-function formatLastMod(post) {
-	const iso = post && typeof post.isoDate === "string" ? post.isoDate : "";
-	if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
-	return undefined;
-}
-
-function main() {
-	const SITE_URL = process.env.SITE_URL || "https://doctor-laser.ir";
-	const BLOG_BASE_PATH = "/blog";
-
-	const registryFilePath = path.join(process.cwd(), "posts", "registry.js");
-	const outFilePath = path.join(process.cwd(), "sitemap.xml");
-
-	const posts = readRegistryPosts(registryFilePath);
-
-	const sorted = posts.slice().sort((a, b) => {
-		const da =
-			a && (a.isoDate || a.date) ? new Date(a.isoDate || a.date) : new Date(0);
-		const db =
-			b && (b.isoDate || b.date) ? new Date(b.isoDate || b.date) : new Date(0);
-		return db - da;
-	});
-
-	const urls = [];
-
-	urls.push({
-		loc: SITE_URL + BLOG_BASE_PATH + "/",
-		lastmod: undefined,
-		priority: "1.0",
-		changefreq: "weekly",
-	});
-
-	urls.push({
-		loc: SITE_URL + BLOG_BASE_PATH + "/search.html",
-		lastmod: undefined,
-		priority: "0.4",
-		changefreq: "monthly",
-	});
-
-	for (const post of sorted) {
-		if (!post || !post.slug) continue;
-
-		urls.push({
-			loc: SITE_URL + BLOG_BASE_PATH + "/posts/" + post.slug + "/",
-			lastmod: formatLastMod(post),
-			priority: "0.6",
-			changefreq: "monthly",
-		});
-	}
-
-	const lines = [];
-	lines.push('<?xml version="1.0" encoding="UTF-8"?>');
-	lines.push('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
-
-	for (const u of urls) {
-		lines.push("  <url>");
-		lines.push("    <loc>" + escapeXmlBasic(u.loc) + "</loc>");
-		if (u.lastmod) {
-			lines.push(
-				"    <lastmod>" + escapeXmlBasic(u.lastmod) + "</lastmod>"
-			);
+function checkAssets(html, file) {
+	for (const tag of html.matchAll(/<(?:img|script|link|source)\b[^>]*>/gi)) {
+		const props = attrs(tag[0]);
+		const asset = props.src ?? (props.rel === "stylesheet" ? props.href : "");
+		if (!asset || /^(?:https?:|data:|\/\/)/.test(asset)) continue;
+		const pathname = decodeURIComponent(new URL(asset, origin + blogPath + file).pathname);
+		if (!pathname.startsWith(blogPath) || !fs.statSync(path.join(root, pathname.slice(blogPath.length)), { throwIfNoEntry: false })?.isFile()) {
+			throw new Error(file + ": missing asset " + asset);
 		}
-		lines.push(
-			"    <changefreq>" + escapeXmlBasic(u.changefreq) + "</changefreq>"
-		);
-		lines.push(
-			"    <priority>" + escapeXmlBasic(u.priority) + "</priority>"
-		);
-		lines.push("  </url>");
 	}
-
-	lines.push("</urlset>");
-
-	fs.writeFileSync(outFilePath, lines.join("\n") + "\n", "utf8");
-	console.log("Sitemap generated: " + outFilePath + " (" + urls.length + " URLs)");
 }
 
-main();
+for (const post of posts) {
+	if (!/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(post.slug) || !validDate(post.isoDate) ||
+		(post.lastModified != null && (!validDate(post.lastModified) || post.lastModified < post.isoDate))) {
+		throw new Error("Invalid slug or date: " + post.slug);
+	}
+	for (const key of ["title", "excerpt", "category", "readTime", "image"]) {
+		if (typeof post[key] !== "string" || !post[key].trim()) throw new Error(post.slug + ": missing " + key);
+	}
+	if (path.basename(post.image) !== post.image || !/\.(avif|webp|jpe?g|png)$/i.test(post.image) ||
+		!fs.statSync(path.join(root, "posts", post.slug, post.image), { throwIfNoEntry: false })?.isFile()) {
+		throw new Error(post.slug + ": missing or invalid cover " + post.image);
+	}
+	unique(slugs, post.slug, "Duplicate slug");
+	const file = "posts/" + post.slug + "/index.html";
+	let html = read(file);
+	const title = post.title.trim() + " | وبلاگ دکتر لیزر";
+	const titleTag = /<title\b[^>]*>[\s\S]*?<\/title>/gi;
+	if ([...html.matchAll(titleTag)].length !== 1) throw new Error(file + ": expected one title");
+	html = html.replace(titleTag, () => '<title>' + escapeHtml(title) + '</title>');
+	const description = post.excerpt.trim();
+	const descriptionTag = /<meta\b[^>]*\bname="description"[^>]*>/gi;
+	if ([...html.matchAll(descriptionTag)].length !== 1) throw new Error(file + ": expected one description");
+	html = html.replace(descriptionTag, () => '<meta name="description" content="' + escapeHtml(description) + '">');
+	const headline = clean(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || "");
+	if (!title || !description || !headline || /<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html)) {
+		throw new Error(file + ": missing metadata or marked noindex");
+	}
+	unique(titles, title, "Duplicate page title");
+	unique(descriptions, description, "Duplicate description");
+	const url = origin + postUrl(post);
+	const image = origin + coverUrl(post);
+	const published = [...html.matchAll(/<time\b[^>]+>/gi)].map((tag) => attrs(tag[0]))
+		.find((time) => time.itemprop === "datePublished")?.datetime;
+	if (published !== post.isoDate) throw new Error(file + ": publication date differs from registry");
+	const breadcrumb = html.match(/<nav class="breadcrumb"[\s\S]*?<\/nav>/)?.[0] || "";
+	const current = clean(breadcrumb.match(/aria-current="page"[^>]*>([\s\S]*?)<\/span>/)?.[1] || headline);
+	const schema = breadcrumb ? { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+		{ "@type": "ListItem", position: 1, name: "خانه", item: origin },
+		{ "@type": "ListItem", position: 2, name: "وبلاگ", item: origin + blogPath },
+		{ "@type": "ListItem", position: 3, name: current, item: url },
+	] } : undefined;
+	const header = html.match(/<header class="post-header">[\s\S]*?<\/header>/)?.[0] || "";
+	const byline = clean(header).match(/تیم[\s\S]{0,50}?دکتر\s*لیزر/)?.[0];
+	html = managed(html, "ARTICLE", [
+		'<link itemprop="mainEntityOfPage" href="' + escapeHtml(url) + '">',
+		'<link itemprop="image" href="' + escapeHtml(image) + '">',
+		'<meta itemprop="description" content="' + escapeHtml(description) + '">',
+		...(byline ? ['<span itemprop="author" itemscope itemtype="https://schema.org/Organization"><meta itemprop="name" content="' +
+			escapeHtml(byline) + '"></span>'] : []),
+		...(post.lastModified ? ['<meta itemprop="dateModified" content="' + post.lastModified + '">'] : []),
+	].join("\n"), /^[ \t]*<header class="post-header">/m);
+	html = seo(html, { url, title, description, image, type: "article", schema });
+	const topic = category(post);
+	const related = posts.filter((candidate) => candidate !== post && category(candidate) === topic)
+		.sort((left, right) => Number(right.category === post.category) - Number(left.category === post.category))
+		.slice(0, 3);
+	html = managed(html, "NEXT", '<aside class="post-next" aria-labelledby="post-next-heading">' +
+		'<h2 id="post-next-heading">مطالب مرتبط</h2><ul>' +
+		related.map((candidate) => '<li><a href="' + postUrl(candidate) + '">' +
+			escapeHtml(candidate.title) + '</a></li>').join("") +
+		'</ul><p><a href="' + blogPath + '#' + topic.id + '">همه مطالب ' + topic.label + '</a></p></aside>',
+		/^[ \t]*<\/article>/m);
+	checkAssets(html, file);
+	htmlFiles.set(file, html);
+}
+
+let index = read("index.html");
+const homeTitle = clean(index.match(/<title>([^<]+)<\/title>/)?.[1] || "");
+const homeDescription = [...index.matchAll(/<meta\b[^>]+>/gi)].map((tag) => attrs(tag[0]))
+	.find((meta) => meta.name === "description").content;
+index = seo(index, { url: origin + blogPath, title: homeTitle, description: homeDescription,
+	image: origin + coverUrl(posts[0]), type: "website" });
+let cardIndex = 0;
+index = managed(index, "LISTING", '<nav class="topic-links" aria-label="موضوعات وبلاگ"><ul>' +
+	groups.map((group) => '<li><a href="#' + group.id + '">' + group.label + '</a></li>').join("") + '</ul></nav>\n' +
+	groups.map((group) => '<section class="topic-section" id="' + group.id + '"><h2>' + group.label +
+		'</h2><div class="posts-grid">\n' + posts.filter((post) => category(post) === group)
+			.map((post) => renderCard(post, cardIndex++)).join("\n") + '\n</div></section>').join("\n"),
+	/^[ \t]*<\/main>/m);
+htmlFiles.set("index.html", index);
+
+const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
+	'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+	'  <url><loc>' + origin + blogPath + '</loc></url>',
+	...posts.map((post) => '  <url><loc>' + origin + postUrl(post) + '</loc>' +
+		(post.lastModified ? '<lastmod>' + post.lastModified + '</lastmod>' : '') + '</url>'),
+	'</urlset>', '',
+].join("\n");
+htmlFiles.set("sitemap.xml", sitemap);
+
+for (const file of ["404.html", "search.html"]) checkAssets(read(file), file);
+
+const mode = process.argv[2];
+if (mode && mode !== "--check" && mode !== "--export") throw new Error("Use --check or --export");
+if (mode) {
+	const stale = [...htmlFiles].filter(([file, markup]) => read(file) !== markup).map(([file]) => file);
+	if (stale.length) throw new Error("Regenerate before publishing: " + stale.join(", "));
+} else {
+	for (const [file, markup] of htmlFiles) {
+		if (read(file) !== markup) fs.writeFileSync(path.join(root, file), markup);
+	}
+}
+
+if (mode === "--export") {
+	const output = path.join(root, "dist", "blog");
+	fs.mkdirSync(output, { recursive: true });
+	if (fs.readdirSync(output).length) throw new Error("dist/blog must be empty before export");
+	for (const file of ["index.html", "search.html", "404.html", "sitemap.xml", "nav.js", "blog.js",
+		"search.js", "style.css", "assets", "fonts", "posts/registry.js", ...posts.map((post) => "posts/" + post.slug)]) {
+		fs.cpSync(path.join(root, file), path.join(output, file), { recursive: true });
+	}
+}
+console.log(posts.length + " published articles " + (mode === "--export" ? "exported to dist/blog" : "validated"));

@@ -7,6 +7,7 @@
 			name="description"
 			content="صفحه مورد نظر یافت نشد | مقالات و راهنماهای تخصصی مدیریت کلینیک‌های لیزر و زیبایی — دکتر لیزر"
 		/>
+		<meta name="robots" content="noindex" />
 		<title>صفحه پیدا نشد | دکتر لیزر</title>
 		<link rel="stylesheet" href="/blog/style.css" />
 		<style>
@@ -284,6 +285,7 @@
 		</style>
 	</head>
 	<body>
+		<a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
 		<!-- ══════════════════════════════════════════════
        هدر (همان هدر اصلی سایت برای تجربه یکپارچه)
   ══════════════════════════════════════════════ -->
@@ -341,7 +343,7 @@
 		<!-- ══════════════════════════════════════════════
        محتوای اصلی صفحه 404 — خطای مسیر
   ══════════════════════════════════════════════ -->
-		<main id="main-content">
+		<main id="main-content" tabindex="-1">
 			<section class="error-404" aria-labelledby="error-heading">
 				<div class="error-404__container">
 					<div class="error-404__code" aria-hidden="true">۴۰۴</div>
@@ -356,7 +358,7 @@
 					<span class="error-404__divider"></span>
 
 					<div class="error-404__actions">
-						<a href="/blog" class="btn btn--primary">
+						<a href="/blog/" class="btn btn--primary">
 							<span class="icon-emoji">🏠</span> بازگشت به وبلاگ
 						</a>
 						<a
@@ -372,13 +374,13 @@
 					<div class="error-404__search" role="search">
 						<form
 							id="quick-search-form"
-							action="/blog"
+							action="/blog/search.html"
 							method="get"
 							class="search-blog"
 						>
 							<input
 								type="text"
-								name="q"
+								name="search"
 								id="search-input-404"
 								placeholder="جستجو در مقالات مدیریت کلینیک ..."
 								aria-label="جستجوی مقالات"
@@ -394,7 +396,7 @@
 							در دکتر لیزر
 						</div>
 						<ul class="suggestions-grid" role="list">
-							<li><a href="/blog">🏆 همه مقالات وبلاگ</a></li>
+							<li><a href="/blog/">🏆 همه مقالات وبلاگ</a></li>
 							<li>
 								<a href="https://doctor-laser.ir/clinics"
 									>🏥 کلینیک‌های همکار</a
@@ -462,7 +464,7 @@
 
 				<nav class="site-footer__links" aria-label="ناوبری فوتر">
 					<a href="/">خانه</a>
-					<a href="/blog">وبلاگ</a>
+					<a href="/blog/">وبلاگ</a>
 					<a href="https://doctor-laser.ir/clinics">کلینیک‌ها</a>
 					<a href="https://doctor-laser.ir/contact">تماس با ما</a>
 					<a href="https://doctor-laser.ir/#features">خدمات</a>
@@ -477,130 +479,6 @@
 			</div>
 		</footer>
 
-		<!-- registry.js (برای بارگذاری پست‌ها مورد نیاز blog.js است — در صفحه 404 هم تضمین می‌کنیم که اگر جستجو هدایت شود لود باشد)
-		     اما چون ممکن است کاربر از جستجوی داخلی استفاده کند، صفحه هدایت به '/' با پارامتر p می‌شود. طبق معمول blog.js جستجو را هندل می‌کند.
-		     فقط منابع را همانند قالب اصلی بار می‌کنیم تا محیط کامل باشد.-->
-		<script src="posts/registry.js"></script>
-		<script src="blog.js"></script>
-		<!-- اسکریپت کوچک برای بهبود ناوبری منوی موبایل (از سایت اصلی کپی شده فعّال‌سازی دکمه همبرگر) و همچنین مدیریت جستجوی ساده با redirect به صفحه اصلی -->
-		<script>
-			// منوی موبایل (تطابق با سایت اصلی — در صورت عدم وجود eventListener در فایل‌های دیگر)
-			(function () {
-				const navToggle = document.getElementById("nav-toggle");
-				const navMenu = document.getElementById("nav-menu");
-				if (navToggle && navMenu) {
-					navToggle.addEventListener("click", function () {
-						const expanded =
-							navToggle.getAttribute("aria-expanded") === "true"
-								? false
-								: true;
-						navToggle.setAttribute("aria-expanded", expanded);
-						navMenu.classList.toggle("nav__menu--open");
-						document.body.classList.toggle("nav-open");
-					});
-				}
-				// اطمینان از بسته شدن منو در کلیک لینک‌ها (تجربه بهتر)
-				const navLinks = document.querySelectorAll(
-					".nav__link, .nav__cta",
-				);
-				navLinks.forEach((link) => {
-					link.addEventListener("click", () => {
-						if (
-							navMenu &&
-							navMenu.classList.contains("nav__menu--open")
-						) {
-							navMenu.classList.remove("nav__menu--open");
-							if (navToggle)
-								navToggle.setAttribute(
-									"aria-expanded",
-									"false",
-								);
-							document.body.classList.remove("nav-open");
-						}
-					});
-				});
-
-				// جستجوی سریع صفحه 404 : با هدایت به صفحه اصلی و افزودن پارامتر جستجو (مطابق با blog.js که از URLSearchParams استفاده می‌کند)
-				const searchForm = document.getElementById("quick-search-form");
-				if (searchForm) {
-					searchForm.addEventListener("submit", function (e) {
-						e.preventDefault();
-						const searchInput =
-							document.getElementById("search-input-404");
-						let query = searchInput.value.trim();
-						if (query !== "") {
-							// هدایت به صفحه اصلی وبلاگ همراه با پارامتر جستجو (blog.js از ?search= استفاده می‌کند)
-							window.location.href = `/blog/search/?search=${encodeURIComponent(query)}`;
-						} else {
-							// اگر جستجو خالی بود به صفحه اصلی برو
-							window.location.href = "/blog/search";
-						}
-					});
-				}
-			})();
-
-			// همچنین برای جلوگیری از خطای اسکریپت‌های blog.js در صورتی که پست‌ها به درستی رندر نشوند - اینجا تداخلی ندارد.
-			// یک دستیاری ساده: اگر کاربر می‌خواهد از فوتر یا هر لینک دیگری استفاده کند بدون مشکل.
-			console.log("404 صفحه دوستانه دکتر لیزر - راهنمایی جامع");
-		</script>
-		<!-- توجه: استایل‌های menu موبایل ممکن است در style.css اصلی وجود داشته باشند اما برای حصول اطمینان و عدم شکست،
-		     دو کلاس کمکی اضافه می‌کنیم در صورت نبود سبک‌های پیش‌فرض: پشتیبانی -->
-		<style>
-			/* تضمین اولیه برای منوی موبایل - همراستا با design سیستم (در style.css موجود اما ایمنی) */
-			.nav__menu {
-				display: flex;
-				gap: 1.5rem;
-				align-items: center;
-			}
-			.nav-toggle {
-				display: none;
-				flex-direction: column;
-				background: transparent;
-				border: none;
-				cursor: pointer;
-				gap: 6px;
-			}
-			.nav-toggle__bar {
-				width: 28px;
-				height: 2.5px;
-				background: #4f46e5;
-				border-radius: 4px;
-				transition: 0.2s;
-			}
-			@media (max-width: 768px) {
-				.nav-toggle {
-					display: flex;
-				}
-				.nav__menu {
-					position: fixed;
-					top: 70px;
-					right: -100%;
-					width: 75%;
-					max-width: 300px;
-					height: calc(100vh - 70px);
-					background: #fffcfd;
-					flex-direction: column;
-					align-items: flex-start;
-					padding: 2rem 1.5rem;
-					box-shadow: -8px 0 32px rgba(0, 0, 0, 0.08);
-					transition: right 0.3s ease;
-					gap: 1.8rem;
-					z-index: 1000;
-				}
-				.nav__menu--open {
-					right: 0;
-				}
-				body.nav-open {
-					overflow: hidden;
-				}
-			}
-			/* حالت رفع همپوشانی */
-			.site-header .container {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				flex-wrap: wrap;
-			}
-		</style>
+		<script src="/blog/nav.js" defer></script>
 	</body>
 </html>

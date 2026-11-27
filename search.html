@@ -7,17 +7,19 @@
 			name="description"
 			content="جستجو در مقالات وبلاگ دکتر لیزر | یافتن بهترین مقالات زیبایی و لیزر براساس عنوان، دسته‌بندی"
 		/>
+		<meta name="robots" content="noindex" />
 		<title>جستجو | وبلاگ دکتر لیزر</title>
 		<link rel="stylesheet" href="/blog/style.css" />
 	</head>
 	<body>
+		<a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
 		<header class="site-header" role="banner">
 			<div class="container">
 				<a href="/" class="logo" aria-label="دکتر لیزر — صفحه اصلی">
 					<img
 						src="/blog/assets/logo.svg"
 						width="48px"
-						height="48px"
+						height="48px" alt=""
 					/>
 					<span class="logo__text">
 						<span class="logo__name">وبلاگ دکتر لیزر</span>
@@ -47,7 +49,7 @@
 				>
 					<a href="https://doctor-laser.ir" class="nav__link">خانه</a>
 					<a
-						href="/blog"
+						href="/blog/"
 						class="nav__link"
 						aria-current="false"
 						>وبلاگ</a
@@ -70,7 +72,7 @@
 				<div class="hero__content">
 					<p class="hero__eyebrow">جستجو در مقالات</p>
 					<h1 class="hero__title" id="hero-heading">
-						آموزش‌های مراقبت، بهبود و زیبایی
+						جستجو در وبلاگ
 					</h1>
 					<p class="hero__subtitle">
 						آموزش‌های <strong>مدیریت</strong>،
@@ -80,17 +82,18 @@
 			</div>
 		</section>
 
-		<main id="main-content">
+		<main id="main-content" tabindex="-1">
 			<div class="container">
-                <div class="searchbar" role="search" aria-label="جستجو در مقالات وبلاگ">
+				<div class="searchbar" role="search" aria-label="جستجو در مقالات وبلاگ">
 					<div class="searchbar__field">
 						<input
 							id="search-input"
-							type="text"
+							type="search"
 							placeholder="جستجو در مقالات..."
-							aria-label="جستجوی مقالات بر اساس متادیتا"
+							aria-label="جستجوی مقالات"
 							autocomplete="off"
 						/>
+						<button type="button" id="search-clear" hidden>پاک کردن</button>
 						<span class="searchbar__icon" aria-hidden="true">
 							<svg
 								width="18"
@@ -113,8 +116,11 @@
 					<h2>نتایج جستجو</h2>
 					<span class="section-header__line" aria-hidden="true"></span>
 				</div>
+				<p id="search-status" role="status"></p>
+				<p><a href="/blog/">مرور همه مقالات</a></p>
+				<noscript><p>برای جستجو جاوااسکریپت را فعال کنید یا <a href="/blog/">همه مقالات</a> را مرور کنید.</p></noscript>
 
-				<div id="posts-grid" role="list" aria-label="مقالات وبلاگ">
+				<div id="posts-grid">
 					<!-- کارت‌ها توسط search.js تزریق می‌شوند -->
 				</div>
 			</div>
@@ -130,14 +136,14 @@
 					<img
 						src="/blog/assets/logo.svg"
 						width="38px"
-						height="38px"
+						height="38px" alt=""
 					/>
 					<span class="site-footer__logo-name">دکتر لیزر</span>
 				</a>
 
 				<nav class="site-footer__links" aria-label="ناوبری فوتر">
 					<a href="/">خانه</a>
-					<a href="/blog">وبلاگ</a>
+					<a href="/blog/">وبلاگ</a>
 					<a href="https://doctor-laser.ir/clinics">کلینیک‌ها</a>
 					<a href="https://doctor-laser.ir/contact">تماس با ما</a>
 					<a href="https://doctor-laser.ir/#features">خدمات</a>
@@ -152,30 +158,11 @@
 			</div>
 		</footer>
 
-		<script src="posts/registry.js"></script>
-		<script src="search.js"></script>
+		<script src="/blog/posts/registry.js" defer></script>
+		<script src="/blog/blog.js" defer></script>
+		<script src="/blog/search.js" defer></script>
 
-		<script>
-			(function () {
-				var toggle = document.getElementById("nav-toggle");
-				var menu = document.getElementById("nav-menu");
-				if (!toggle || !menu) return;
-
-				toggle.addEventListener("click", function () {
-					var isOpen = menu.classList.toggle("nav__menu--open");
-					toggle.setAttribute("aria-expanded", String(isOpen));
-					toggle.classList.toggle("nav-toggle--open", isOpen);
-				});
-
-				document.addEventListener("click", function (e) {
-					if (!toggle.contains(e.target) && !menu.contains(e.target)) {
-						menu.classList.remove("nav__menu--open");
-						toggle.setAttribute("aria-expanded", "false");
-						toggle.classList.remove("nav-toggle--open");
-					}
-				});
-			})();
-		</script>
+		<script src="/blog/nav.js" defer></script>
 
 		<style>
 			.searchbar {
@@ -194,13 +181,12 @@
 				box-shadow: var(--shadow-sm);
 				font-family: var(--font);
 				font-size: 15px;
-				outline: none;
 				transition: border-color 0.15s, box-shadow 0.15s;
 			}
 			.searchbar__icon {
 				position: absolute;
 				top: 50%;
-				left: 16px;
+				right: 16px;
 				transform: translateY(-50%);
 				color: rgba(28, 28, 40, 0.6);
 				pointer-events: none;

@@ -9,8 +9,6 @@
 	<meta name="keywords"
 		content="دکتر لیزر, مانیتور کلینیک, نمایشگر هوشمند کلینیک, نوبت دهی مانیتور, اسلایدشو کلینیک زیبایی, مدیریت هوشمند کلینیک" />
 	<meta name="author" content="تیم توسعه محصول دکتر لیزر" />
-	<meta name="robots" content="index, follow" />
-
 	<!-- Open Graph / Facebook / Telegram -->
 	<meta property="og:type" content="article" />
 	<meta property="og:title" content="آیا مانیتور کلینیک شما برای برندتان کار می‌کند یا فقط یک صفحه خاموش است؟" />
@@ -27,7 +25,8 @@
 		content="هوشمندسازی مانیتور سالن انتظار کلینیک زیبایی با ابزارهای محلی سامانه دکترلیزر." />
 	<meta name="twitter:image" content="https://doctor-laser.ir/blog/posts/clinic-screens/image-1.avif" />
 
-	<title>آیا مانیتور کلینیک شما برای برندتان کار می‌کند یا فقط یک صفحه خاموش است؟ | وبلاگ دکتر لیزر</title>
+	<meta name="robots" content="noindex" />
+		<title>آیا مانیتور کلینیک شما برای برندتان کار می‌کند یا فقط یک صفحه خاموش است؟ | وبلاگ دکتر لیزر</title>
 	<link rel="canonical" href="https://doctor-laser.ir/blog/posts/clinic-screens" />
 	<link rel="stylesheet" href="/blog/style.css" />
 	<style>
@@ -98,13 +97,14 @@
 </head>
 
 <body>
+		<a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
 	<!-- ══════════════════════════════════════════════
        هدر
   ══════════════════════════════════════════════ -->
 	<header class="site-header" role="banner">
 		<div class="container">
 			<!-- لوگو -->
-			<a href="/blog" class="logo" aria-label="وبلاگ دکتر لیزر">
+			<a href="/blog/" class="logo" aria-label="وبلاگ دکتر لیزر">
 				<img src="/blog/assets/logo.svg" width="48" height="48" alt="لوگوی دکتر لیزر" />
 
 				<span class="logo__text">
@@ -124,7 +124,7 @@
 			<!-- منوی ناوبری -->
 			<nav id="nav-menu" class="nav__menu" aria-label="ناوبری اصلی">
 				<a href="/" class="nav__link">خانه</a>
-				<a href="/blog" class="nav__link nav__link--active" aria-current="page">وبلاگ</a>
+				<a href="/blog/" class="nav__link nav__link--active" aria-current="page">وبلاگ</a>
 				<a href="/clinics" class="nav__link">کلینیک‌ها</a>
 				<a href="/contact" class="nav__link">تماس</a>
 				<a href="https://app.doctor-laser.ir/register" class="nav__cta">شروع رایگان</a>
@@ -136,13 +136,13 @@
 	<!-- ══════════════════════════════════════════════
        محتوای مقاله (مراقبت‌های قبل از لیزر)
   ══════════════════════════════════════════════ -->
-	<main id="main-content">
+	<main id="main-content" tabindex="-1">
 		<article class="post-layout" itemscope itemtype="https://schema.org/BlogPosting">
 			<!-- مسیر صفحه -->
 			<nav class="breadcrumb" aria-label="مسیر صفحه">
 				<a href="https://doctor-laser.ir">خانه</a>
 				<span class="breadcrumb__sep" aria-hidden="true">&#8250;</span>
-				<a href="/blog">وبلاگ</a>
+				<a href="/blog/">وبلاگ</a>
 				<span class="breadcrumb__sep" aria-hidden="true">&#8250;</span>
 				<span aria-current="page">هوشمندسازی مانیتور کلینیک</span>
 			</nav>
@@ -331,7 +331,7 @@
 
 			<nav class="site-footer__links" aria-label="ناوبری فوتر">
 				<a href="/">خانه</a>
-				<a href="/blog">وبلاگ</a>
+				<a href="/blog/">وبلاگ</a>
 				<a href="/clinics">کلینیک‌ها</a>
 				<a href="/contact">تماس با ما</a>
 				<a href="https://doctor-laser.ir/#features">خدمات</a>
@@ -347,28 +347,7 @@
 	</footer>
 
 	<!-- منوی موبایل (اسکریپت مشابه قالب اصلی) -->
-	<script>
-		(function () {
-			var toggle = document.getElementById("nav-toggle");
-			var menu = document.getElementById("nav-menu");
-			if (!toggle || !menu) return;
-			toggle.addEventListener("click", function () {
-				var isOpen = menu.classList.toggle("nav__menu--open");
-				toggle.setAttribute("aria-expanded", String(isOpen));
-				toggle.classList.toggle("nav-toggle--open", isOpen);
-			});
-			document.addEventListener("click", function (e) {
-				if (
-					!toggle.contains(e.target) &&
-					!menu.contains(e.target)
-				) {
-					menu.classList.remove("nav__menu--open");
-					toggle.setAttribute("aria-expanded", "false");
-					toggle.classList.remove("nav-toggle--open");
-				}
-			});
-		})();
-	</script>
+	<script src="/blog/nav.js" defer></script>
 </body>
 
 </html>

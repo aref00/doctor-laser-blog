@@ -364,7 +364,7 @@ button {
 /* ══════════════════════════════════════════════════════════════════════
    گرید پست‌ها
 ══════════════════════════════════════════════════════════════════════ */
-#posts-grid {
+#posts-grid, .posts-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 24px;
@@ -771,13 +771,13 @@ button {
    ریسپانسیو
 ══════════════════════════════════════════════════════════════════════ */
 @media (min-width: 640px) {
-    #posts-grid {
+    #posts-grid, .posts-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
 @media (min-width: 1024px) {
-    #posts-grid {
+    #posts-grid, .posts-grid {
         grid-template-columns: repeat(3, 1fr);
     }
 
@@ -787,11 +787,22 @@ button {
 }
 
 @media (max-width: 767px) {
-    .nav-toggle {
+    .site-header--interactive .nav-toggle {
         display: flex;
     }
 
-    .nav__menu {
+    .site-header:not(.site-header--interactive) {
+        height: auto;
+        position: relative;
+    }
+
+    .site-header:not(.site-header--interactive) .container,
+    .site-header:not(.site-header--interactive) .nav__menu {
+        flex-wrap: wrap;
+        height: auto;
+    }
+
+    .site-header--interactive .nav__menu {
         display: none;
         position: absolute;
         top: var(--header-h);
@@ -805,8 +816,10 @@ button {
         gap: 4px;
     }
 
-    .nav__menu--open {
+    .site-header--interactive .nav__menu--open {
         display: flex;
+        max-height: calc(100dvh - var(--header-h));
+        overflow-y: auto;
     }
 
     .nav__link {
@@ -833,6 +846,71 @@ button {
         font-size: 18px;
     }
 }
+
+:focus-visible {
+    outline: 3px solid #5534ac;
+    outline-offset: 3px;
+}
+
+.skip-link {
+    position: fixed;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 2000;
+    background: #fff;
+    color: #29135b;
+    padding: 0.75rem;
+    transform: translateY(-180%);
+}
+
+.skip-link:focus { transform: none; }
+
+#main-content, .post-body h2[id], .topic-section {
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+.post-card__image {
+    height: auto;
+    aspect-ratio: 16 / 9;
+}
+
+.post-body, .post-header__title, .post-card__title { overflow-wrap: anywhere; }
+.post-body figure, .post-body img { max-width: 100%; }
+.post-body img { height: auto; }
+.topic-links, .post-next, .post-contents {
+    margin-block: 1.5rem;
+    padding: 1rem 1.5rem;
+    background: #f5f1ff;
+    border-radius: var(--radius-md);
+}
+
+.topic-links ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; list-style: none; }
+.topic-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.post-contents ol, .post-next ul { padding-inline-start: 1.5rem; }
+.post-contents a, .post-next a, .topic-links a { color: #482789; text-decoration: underline; }
+.post-next { margin-block-start: 3rem; }
+
+.searchbar__field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.searchbar__field input { min-width: 0; flex: 1; }
+
+#search-clear {
+    flex: none;
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    font: inherit;
+    color: #482789;
+    background: #f5f1ff;
+    border: 1px solid #9784b5;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+#search-status { margin-block-end: 0.5rem; }
 
 /* ══════════════════════════════════════════════════════════════════════
    چاپ

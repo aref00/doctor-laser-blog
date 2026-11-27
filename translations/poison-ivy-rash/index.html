@@ -8,15 +8,17 @@
 			name="description"
 			content="راش پیچک سمی با خارش شدید، قرمزی و تاول همراه است. در این مقاله می‌آموزید چطور علائم را سریع‌تر کنترل کنید و با رعایت نکات پیشگیری در آینده دچار این واکنش پوستی نشوید."
 		/>
+		<meta name="robots" content="noindex" />
 		<title>راش پیچک سمی | ترجمه مقاله | وبلاگ دکتر لیزر</title>
 
 		<link rel="stylesheet" href="/blog/style.css" />
 	</head>
 
 	<body>
+		<a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
 		<header class="site-header" role="banner">
 			<div class="container">
-				<a href="../index.html" class="logo" aria-label="دکتر لیزر — صفحه اصلی">
+				<a href="/blog/" class="logo" aria-label="دکتر لیزر — صفحه اصلی">
 					<svg class="logo__icon" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 						<defs>
 							<linearGradient id="butterfly-grad-poison-ivy-rash" x1="0" y1="0" x2="38" y2="38" gradientUnits="userSpaceOnUse">
@@ -56,7 +58,7 @@
 
 				<nav id="nav-menu" class="nav__menu" role="navigation" aria-label="ناوبری اصلی">
 					<a href="https://doctor-laser.ir" class="nav__link">خانه</a>
-					<a href="../index.html" class="nav__link nav__link--active" aria-current="page">وبلاگ</a>
+					<a href="/blog/" class="nav__link nav__link--active" aria-current="page">وبلاگ</a>
 					<a href="https://doctor-laser.ir#about" class="nav__link">درباره ما</a>
 					<a href="https://doctor-laser.ir#contact" class="nav__link">تماس</a>
 					<a href="https://doctor-laser.ir" class="nav__cta">شروع رایگان</a>
@@ -64,12 +66,12 @@
 			</div>
 		</header>
 
-		<main id="main-content">
+		<main id="main-content" tabindex="-1">
 			<article class="post-layout" itemscope itemtype="https://schema.org/BlogPosting">
 				<nav class="breadcrumb" aria-label="مسیر صفحه">
 					<a href="https://doctor-laser.ir">خانه</a>
 					<span class="breadcrumb__sep" aria-hidden="true">&#8250;</span>
-					<a href="/blog">وبلاگ</a>
+					<a href="/blog/">وبلاگ</a>
 					<span class="breadcrumb__sep" aria-hidden="true">&#8250;</span>
 					<span aria-current="page">راش پیچک سمی</span>
 				</nav>
@@ -258,7 +260,7 @@
 
 		<footer class="site-footer" role="contentinfo">
 			<div class="container">
-				<a href="../index.html" class="site-footer__logo" aria-label="دکتر لیزر — صفحه اصلی">
+				<a href="/blog/" class="site-footer__logo" aria-label="دکتر لیزر — صفحه اصلی">
 					<svg width="28" height="28" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 						<defs>
 							<linearGradient id="butterfly-grad-footer-poison-ivy-rash" x1="0" y1="0" x2="38" y2="38" gradientUnits="userSpaceOnUse">
@@ -276,7 +278,7 @@
 				</a>
 
 				<nav class="site-footer__links" aria-label="ناوبری فوتر">
-					<a href="../index.html">وبلاگ</a>
+					<a href="/blog/">وبلاگ</a>
 					<a href="https://doctor-laser.ir#about">درباره ما</a>
 					<a href="https://doctor-laser.ir#services">خدمات</a>
 					<a href="https://doctor-laser.ir#contact">تماس با ما</a>
@@ -289,24 +291,6 @@
 			</div>
 		</footer>
 
-		<script>
-			(function () {
-				var toggle = document.getElementById("nav-toggle");
-				var menu = document.getElementById("nav-menu");
-				if (!toggle || !menu) return;
-				toggle.addEventListener("click", function () {
-					var isOpen = menu.classList.toggle("nav__menu--open");
-					toggle.setAttribute("aria-expanded", String(isOpen));
-					toggle.classList.toggle("nav-toggle--open", isOpen);
-				});
-				document.addEventListener("click", function (e) {
-					if (!toggle.contains(e.target) && !menu.contains(e.target)) {
-						menu.classList.remove("nav__menu--open");
-						toggle.setAttribute("aria-expanded", "false");
-						toggle.classList.remove("nav-toggle--open");
-					}
-				});
-			})();
-		</script>
+		<script src="/blog/nav.js" defer></script>
 	</body>
 </html>
