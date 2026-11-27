@@ -146,11 +146,21 @@ const homeDescription = [...index.matchAll(/<meta\b[^>]+>/gi)].map((tag) => attr
 	.find((meta) => meta.name === "description").content;
 index = seo(index, { url: origin + blogPath, title: homeTitle, description: homeDescription,
 	image: origin + coverUrl(posts[0]), type: "website" });
+const featured = posts.find((post) => post.slug === "best-aesthetic-clinic-software-guide") || posts[0];
+const featureMarkup = '<article class="hero-feature" aria-labelledby="hero-feature-title">' +
+	'<a class="hero-feature__image-link" href="' + postUrl(featured) + '" tabindex="-1" aria-hidden="true">' +
+	'<img class="hero-feature__image" src="' + escapeHtml(coverUrl(featured)) + '" alt="" width="1200" height="675" fetchpriority="high" decoding="async"></a>' +
+	'<div class="hero-feature__body"><span class="hero-feature__label"><span aria-hidden="true">✦</span> راهنمای منتخب</span>' +
+	'<p class="hero-feature__category">' + escapeHtml(featured.category) + '</p>' +
+	'<h2 id="hero-feature-title"><a href="' + postUrl(featured) + '">' + escapeHtml(featured.title) + '</a></h2>' +
+	'<p class="hero-feature__excerpt">' + escapeHtml(featured.excerpt) + '</p>' +
+	'<a class="hero-feature__link" href="' + postUrl(featured) + '">خواندن راهنما <span aria-hidden="true">←</span></a></div></article>';
+index = managed(index, "FEATURED", featureMarkup, /^[ \t]*<\/div>\r?\n[ \t]*<\/section>/m);
 let cardIndex = 0;
 index = managed(index, "LISTING", '<nav class="topic-links" aria-label="موضوعات وبلاگ"><ul>' +
 	groups.map((group) => '<li><a href="#' + group.id + '">' + group.label + '</a></li>').join("") + '</ul></nav>\n' +
 	groups.map((group) => '<section class="topic-section" id="' + group.id + '"><h2>' + group.label +
-		'</h2><div class="posts-grid">\n' + posts.filter((post) => category(post) === group)
+		'</h2><div class="posts-grid">\n' + posts.filter((post) => category(post) === group && post.slug !== featured.slug)
 			.map((post) => renderCard(post, cardIndex++)).join("\n") + '\n</div></section>').join("\n"),
 	/^[ \t]*<\/main>/m);
 htmlFiles.set("index.html", index);
