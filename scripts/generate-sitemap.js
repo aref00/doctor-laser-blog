@@ -82,7 +82,7 @@ for (const post of posts) {
 	for (const key of ["title", "excerpt", "category", "readTime", "image"]) {
 		if (typeof post[key] !== "string" || !post[key].trim()) throw new Error(post.slug + ": missing " + key);
 	}
-	if (path.basename(post.image) !== post.image || !/\.(avif|webp|jpe?g|png)$/i.test(post.image) ||
+	if (path.basename(post.image) !== post.image || !/\.(avif|webp|jpe?g|png|svg)$/i.test(post.image) ||
 		!fs.statSync(path.join(root, "posts", post.slug, post.image), { throwIfNoEntry: false })?.isFile()) {
 		throw new Error(post.slug + ": missing or invalid cover " + post.image);
 	}
