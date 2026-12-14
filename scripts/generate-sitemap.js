@@ -13,7 +13,7 @@ const posts = context.window.POSTS.slice().sort(latestFirst);
 const groups = [
 	{ id: "clinic", label: "مدیریت و رشد کلینیک" },
 	{ id: "product", label: "خبرها و امکانات دکتر لیزر",
-		slugs: "first-major-update update-1405-04-04 windows-version-1405-08-30 doctor-laser-user-features black-friday-1405" },
+		slugs: "first-major-update update-1405-04-04 windows-version-1405-08-30 doctor-laser-user-features black-friday-1405 laser-satisfaction-guarantee" },
 	{ id: "care", label: "مراقبت پوست و لیزر",
 		slugs: "pre-laser-care post-laser-care laser-sensitive-skin skin-types-and-care therapeutic-botox" },
 ];
