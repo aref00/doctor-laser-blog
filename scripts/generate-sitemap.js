@@ -15,7 +15,7 @@ const groups = [
 	{ id: "product", label: "خبرها و امکانات دکتر لیزر",
 		slugs: "first-major-update update-1405-04-04 windows-version-1405-08-30 doctor-laser-user-features black-friday-1405 laser-satisfaction-guarantee" },
 	{ id: "care", label: "مراقبت پوست و لیزر",
-		slugs: "pre-laser-care post-laser-care laser-sensitive-skin skin-types-and-care therapeutic-botox" },
+		slugs: "pre-laser-care post-laser-care laser-sensitive-skin skin-types-and-care therapeutic-botox laser-package-vs-pay-per-session" },
 ];
 const category = (post) => groups.find((group) => group.slugs?.split(" ").includes(post.slug)) || groups[0];
 const validDate = (date) => /^\d{4}-\d\d-\d\d$/.test(date ?? "") &&
