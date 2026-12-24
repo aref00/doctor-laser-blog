@@ -191,7 +191,7 @@ if (mode === "--export") {
 	const output = path.join(root, "dist", "blog");
 	fs.mkdirSync(output, { recursive: true });
 	if (fs.readdirSync(output).length) throw new Error("dist/blog must be empty before export");
-	for (const file of ["index.html", "search.html", "404.html", "sitemap.xml", "nav.js", "blog.js",
+	for (const file of ["index.html", "search.html", "404.html", "sitemap.xml", "_redirects", "nav.js", "blog.js",
 		"search.js", "style.css", "assets", "fonts", "posts/registry.js", ...posts.map((post) => "posts/" + post.slug)]) {
 		fs.cpSync(path.join(root, file), path.join(output, file), { recursive: true });
 	}
