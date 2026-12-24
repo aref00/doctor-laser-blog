@@ -75,6 +75,46 @@ function checkAssets(html, file) {
 	}
 }
 
+async function minifyExport(output) {
+	const esbuild = require("esbuild");
+	const { minify: minifyHtml } = require("html-minifier-terser");
+	const files = [];
+	const visit = (directory) => {
+		for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+			const file = path.join(directory, entry.name);
+			if (entry.isDirectory()) visit(file);
+			else if (/\.(?:html|js|css)$/i.test(entry.name)) files.push(file);
+		}
+	};
+	visit(output);
+	let before = 0;
+	let after = 0;
+	for (const file of files) {
+		const source = fs.readFileSync(file, "utf8");
+		let result;
+		if (/\.html$/i.test(file)) {
+			result = await minifyHtml(source, {
+				collapseWhitespace: true,
+				conservativeCollapse: true,
+				removeComments: true,
+				minifyCSS: true,
+				minifyJS: true,
+			});
+		} else {
+			const transformed = await esbuild.transform(source, {
+				loader: /\.css$/i.test(file) ? "css" : "js",
+				minify: true,
+			});
+			result = transformed.code;
+		}
+		const outputText = Buffer.byteLength(result) < Buffer.byteLength(source) ? result : source;
+		before += Buffer.byteLength(source);
+		after += Buffer.byteLength(outputText);
+		if (outputText !== source) fs.writeFileSync(file, outputText);
+	}
+	return { files: files.length, saved: before - after };
+}
+
 for (const post of posts) {
 	if (!/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(post.slug) || !validDate(post.isoDate) ||
 		(post.lastModified != null && (!validDate(post.lastModified) || post.lastModified < post.isoDate))) {
@@ -189,54 +229,64 @@ if (mode) {
 }
 
 if (mode === "--export") {
-	const output = path.join(root, "dist", "blog");
-	fs.mkdirSync(output, { recursive: true });
-	if (fs.readdirSync(output).length) throw new Error("dist/blog must be empty before export");
-	for (const file of ["index.html", "search.html", "404.html", "sitemap.xml", "_redirects", "nav.js", "blog.js",
-		"search.js", "style.css", "assets", "fonts", "posts/registry.js", ...posts.map((post) => "posts/" + post.slug)]) {
-		fs.cpSync(path.join(root, file), path.join(output, file), { recursive: true });
-	}
-	const cwebp = spawnSync("cwebp", ["-version"], { stdio: "ignore" });
-	if (cwebp.error?.code === "ENOENT") {
-		console.log("PNG optimization skipped (install cwebp to enable lossless PNG-to-WebP conversion)");
-	} else if (cwebp.status !== 0) {
-		throw new Error("Unable to check cwebp; PNG optimization was not completed");
-	} else {
-		const pngs = [];
-		const visit = (directory) => {
-			for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-				const file = path.join(directory, entry.name);
-				if (entry.isDirectory()) visit(file);
-				else if (/\.png$/i.test(entry.name)) pngs.push(file);
-			}
-		};
-		visit(output);
-		const replacements = new Map();
-		let saved = 0;
-		for (const png of pngs) {
-			const webp = png.replace(/\.png$/i, ".webp");
-			const result = spawnSync("cwebp", ["-quiet", "-lossless", "-z", "9", png, "-o", webp], { stdio: "inherit" });
-			if (result.error || result.status !== 0) throw new Error("PNG optimization failed: " + path.relative(output, png));
-			const originalSize = fs.statSync(png).size;
-			const webpSize = fs.statSync(webp).size;
-			if (webpSize < originalSize) {
-				const relative = path.relative(output, png).split(path.sep).join("/");
-				replacements.set(relative, relative.replace(/\.png$/i, ".webp"));
-				saved += originalSize - webpSize;
-				fs.rmSync(png);
-			} else {
-				fs.rmSync(webp);
-			}
+	async function exportSite() {
+		const output = path.join(root, "dist", "blog");
+		fs.mkdirSync(output, { recursive: true });
+		if (fs.readdirSync(output).length) throw new Error("dist/blog must be empty before export");
+		for (const file of ["index.html", "search.html", "404.html", "sitemap.xml", "_redirects", "nav.js", "blog.js",
+			"search.js", "style.css", "assets", "fonts", "posts/registry.js", ...posts.map((post) => "posts/" + post.slug)]) {
+			fs.cpSync(path.join(root, file), path.join(output, file), { recursive: true });
 		}
-		if (replacements.size) {
-			for (const file of ["index.html", "posts/registry.js", ...posts.map((post) => "posts/" + post.slug + "/index.html")]) {
-				const target = path.join(output, file);
-				let html = fs.readFileSync(target, "utf8");
-				for (const [from, to] of replacements) html = html.replaceAll(from, to);
-				fs.writeFileSync(target, html);
+		const cwebp = spawnSync("cwebp", ["-version"], { stdio: "ignore" });
+		if (cwebp.error?.code === "ENOENT") {
+			console.log("PNG optimization skipped (install cwebp to enable lossless PNG-to-WebP conversion)");
+		} else if (cwebp.status !== 0) {
+			throw new Error("Unable to check cwebp; PNG optimization was not completed");
+		} else {
+			const pngs = [];
+			const visit = (directory) => {
+				for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+					const file = path.join(directory, entry.name);
+					if (entry.isDirectory()) visit(file);
+					else if (/\.png$/i.test(entry.name)) pngs.push(file);
+				}
+			};
+			visit(output);
+			const replacements = new Map();
+			let saved = 0;
+			for (const png of pngs) {
+				const webp = png.replace(/\.png$/i, ".webp");
+				const result = spawnSync("cwebp", ["-quiet", "-lossless", "-z", "9", png, "-o", webp], { stdio: "inherit" });
+				if (result.error || result.status !== 0) throw new Error("PNG optimization failed: " + path.relative(output, png));
+				const originalSize = fs.statSync(png).size;
+				const webpSize = fs.statSync(webp).size;
+				if (webpSize < originalSize) {
+					const relative = path.relative(output, png).split(path.sep).join("/");
+					replacements.set(relative, relative.replace(/\.png$/i, ".webp"));
+					saved += originalSize - webpSize;
+					fs.rmSync(png);
+				} else {
+					fs.rmSync(webp);
+				}
 			}
+			if (replacements.size) {
+				for (const file of ["index.html", "posts/registry.js", ...posts.map((post) => "posts/" + post.slug + "/index.html")]) {
+					const target = path.join(output, file);
+					let html = fs.readFileSync(target, "utf8");
+					for (const [from, to] of replacements) html = html.replaceAll(from, to);
+					fs.writeFileSync(target, html);
+				}
+			}
+			console.log("Lossless WebP conversion saved " + saved + " bytes across " + replacements.size + " PNG image(s)");
 		}
-		console.log("Lossless WebP conversion saved " + saved + " bytes across " + replacements.size + " PNG image(s)");
+		const minified = await minifyExport(output);
+		console.log("Minified " + minified.files + " HTML, CSS, and JavaScript files; saved " + minified.saved + " bytes");
+		console.log(posts.length + " published articles exported to dist/blog");
 	}
+	exportSite().catch((error) => {
+		console.error(error.stack || error);
+		process.exitCode = 1;
+	});
+} else {
+	console.log(posts.length + " published articles validated");
 }
-console.log(posts.length + " published articles " + (mode === "--export" ? "exported to dist/blog" : "validated"));
