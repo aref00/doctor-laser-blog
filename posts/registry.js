@@ -111,7 +111,7 @@ window.POSTS = [
 		readTime: "۶ دقیقه",
 	},
 	{
-		slug: "nobat-dahi-hoshMand",
+		slug: "smart-appointment-booking",
 		title: "چطور نوبت‌دهی هوشمند، کلینیک شما را متحول می‌کند",
 		date: "۱۴۰۴-۰۳-۲۰",
 		isoDate: "2025-06-10",
@@ -177,7 +177,7 @@ window.POSTS = [
 		readTime: "۷ دقیقه",
 	},
 	{
-		slug: "five-common-mistakes-of-clnics",
+		slug: "five-common-mistakes-of-clinics",
 		title: "۵ اشتباه رایج در مدیریت کلینیک‌های زیبایی و راه جلوگیری از آن‌ها",
 		date: "۱۴۰۵-۰۳-۰۵",
 		isoDate: "2026-05-26",

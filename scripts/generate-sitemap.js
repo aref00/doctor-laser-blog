@@ -116,7 +116,7 @@ async function minifyExport(output) {
 }
 
 for (const post of posts) {
-	if (!/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(post.slug) || !validDate(post.isoDate) ||
+	if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug) || !validDate(post.isoDate) ||
 		(post.lastModified != null && (!validDate(post.lastModified) || post.lastModified < post.isoDate))) {
 		throw new Error("Invalid slug or date: " + post.slug);
 	}
@@ -206,11 +206,16 @@ index = managed(index, "LISTING", '<nav class="topic-links" aria-label="موضو
 	/^[ \t]*<\/main>/m);
 htmlFiles.set("index.html", index);
 
+const latestMod = posts.reduce((max, post) => {
+	const mod = post.lastModified || post.isoDate;
+	return mod > max ? mod : max;
+}, "");
+
 const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>',
 	'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-	'  <url><loc>' + origin + blogPath + '</loc></url>',
-	...posts.map((post) => '  <url><loc>' + origin + postUrl(post) + '</loc>' +
-		(post.lastModified ? '<lastmod>' + post.lastModified + '</lastmod>' : '') + '</url>'),
+	'  <url><loc>' + origin + blogPath + '</loc>' + (latestMod ? '<lastmod>' + latestMod + '</lastmod>' : '') + '</url>',
+	...posts.map((post) => '  <url><loc>' + origin + postUrl(post) + '</loc><lastmod>' +
+		(post.lastModified || post.isoDate) + '</lastmod></url>'),
 	'</urlset>', '',
 ].join("\n");
 htmlFiles.set("sitemap.xml", sitemap);
