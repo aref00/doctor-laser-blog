@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { spawnSync } = require("node:child_process");
 const { blogPath, postUrl, coverUrl, escapeHtml, latestFirst, renderCard } = require("../blog");
 const root = path.resolve(__dirname, "..");
 const origin = "https://doctor-laser.ir";
@@ -194,6 +195,48 @@ if (mode === "--export") {
 	for (const file of ["index.html", "search.html", "404.html", "sitemap.xml", "_redirects", "nav.js", "blog.js",
 		"search.js", "style.css", "assets", "fonts", "posts/registry.js", ...posts.map((post) => "posts/" + post.slug)]) {
 		fs.cpSync(path.join(root, file), path.join(output, file), { recursive: true });
+	}
+	const cwebp = spawnSync("cwebp", ["-version"], { stdio: "ignore" });
+	if (cwebp.error?.code === "ENOENT") {
+		console.log("PNG optimization skipped (install cwebp to enable lossless PNG-to-WebP conversion)");
+	} else if (cwebp.status !== 0) {
+		throw new Error("Unable to check cwebp; PNG optimization was not completed");
+	} else {
+		const pngs = [];
+		const visit = (directory) => {
+			for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+				const file = path.join(directory, entry.name);
+				if (entry.isDirectory()) visit(file);
+				else if (/\.png$/i.test(entry.name)) pngs.push(file);
+			}
+		};
+		visit(output);
+		const replacements = new Map();
+		let saved = 0;
+		for (const png of pngs) {
+			const webp = png.replace(/\.png$/i, ".webp");
+			const result = spawnSync("cwebp", ["-quiet", "-lossless", "-z", "9", png, "-o", webp], { stdio: "inherit" });
+			if (result.error || result.status !== 0) throw new Error("PNG optimization failed: " + path.relative(output, png));
+			const originalSize = fs.statSync(png).size;
+			const webpSize = fs.statSync(webp).size;
+			if (webpSize < originalSize) {
+				const relative = path.relative(output, png).split(path.sep).join("/");
+				replacements.set(relative, relative.replace(/\.png$/i, ".webp"));
+				saved += originalSize - webpSize;
+				fs.rmSync(png);
+			} else {
+				fs.rmSync(webp);
+			}
+		}
+		if (replacements.size) {
+			for (const file of ["index.html", "posts/registry.js", ...posts.map((post) => "posts/" + post.slug + "/index.html")]) {
+				const target = path.join(output, file);
+				let html = fs.readFileSync(target, "utf8");
+				for (const [from, to] of replacements) html = html.replaceAll(from, to);
+				fs.writeFileSync(target, html);
+			}
+		}
+		console.log("Lossless WebP conversion saved " + saved + " bytes across " + replacements.size + " PNG image(s)");
 	}
 }
 console.log(posts.length + " published articles " + (mode === "--export" ? "exported to dist/blog" : "validated"));
