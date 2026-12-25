@@ -2,7 +2,8 @@
 	"name": "doctor-laser-blog",
 	"private": true,
 	"scripts": {
-		"build": "node scripts/generate-sitemap.js --export"
+		"build": "node scripts/generate-sitemap.js --export",
+		"build:deploy": "npm run build && sh scripts/deploy-nginx-redirects.sh"
 	},
 	"devDependencies": {
 		"esbuild": "^0.28.2",
